@@ -235,7 +235,7 @@
     if (!quiet) { $('prev').disabled = $('next').disabled = true; $('title').textContent = '불러오는 중…'; }
     API.get(ym,
       // 화면에 쓰는 응답만 폰에 저장 (늦게 온 옛 응답이 저장본을 덮지 않게, Codex 검토 rev 0.28)
-      d => { if (my !== reqId || (quiet && busy())) return; if (d.isCurrent) saveCache(d); DATA = d; if (!quiet) { page = 0; editing = holding = null; window.scrollTo(0, 0); } render(); },
+      d => { if (my !== reqId || (quiet && busy())) return; if (d.isCurrent) { saveCache(d); lastYm = ''; } DATA = d; if (!quiet) { page = 0; editing = holding = null; window.scrollTo(0, 0); } render(); },
       e => { if (my !== reqId) return; toast('불러오지 못했어요: ' + e.message); if (DATA && !(quiet && busy())) render(); });
   }
 
@@ -516,6 +516,10 @@
   }
   function refresh() {
     if (!TOKEN || blocked || document.hidden) return;
+    // 고친 것 없이 열어만 둔 칸(분류·메모·꾹 누르기)은 닫고 새로 받음 (열어 두면 새 결제가 계속 안 보였음)
+    const x = editing && DATA && DATA.list.find(y => y.row === editing.row);
+    const dirty = x && (editing.cat !== grpOf(x) || editing.remember || editing.memo !== (x.memo || ''));
+    if (!saving && (editing || holding) && !dirty) { editing = holding = null; renderList(DATA); }
     load(lastYm, !!DATA);
   }
   document.addEventListener('visibilitychange', refresh);
