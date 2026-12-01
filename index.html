@@ -177,12 +177,14 @@
   async function call(url, opt) {
     const r = await fetch(url, opt);
     let j;
-    try { j = await r.json(); } catch (_) { const e = new Error('권한이 없거나 연결이 안 돼요'); e.auth = true; throw e; }
+    try { j = await r.json(); } catch (x) { if (!(x instanceof SyntaxError)) throw x;   // 받다가 끊김 (권한 문제 아님)
+      const e = new Error('권한이 없거나 연결이 안 돼요'); e.auth = true; throw e; }
     if (j && j.ok === false) { const e = new Error(j.error || '실패'); e.auth = j.error === 'bad token'; throw e; }
     return j;
   }
+  const GET_MS = 20000, RETRY = 2, RETRY_MS = 3000;   // 폰이 깨어난 직후엔 연결이 끊기거나 멈춤 → 기다리다 다시 받음
   const API = {
-    get: (ym, ok, fail) => call(EXEC + '?t=' + encodeURIComponent(TOKEN) + '&f=dash&ym=' + encodeURIComponent(ym || ''))
+    get: (ym, ok, fail) => call(EXEC + '?t=' + encodeURIComponent(TOKEN) + '&f=dash&ym=' + encodeURIComponent(ym || ''), { signal: AbortSignal.timeout(GET_MS) })
       .then(ok, e => (e.auth ? denied() : fail(e))),
     // text/plain 으로 보내야 브라우저가 미리 묻는 요청(preflight) 없이 Apps Script 에 바로 감
     confirm: (row, name, amount, ok, fail) => call(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -228,15 +230,21 @@
 
   let reqId = 0;                  // 늦게 온 옛 응답이 새 화면을 덮지 않게
   let lastYm = '';                // 마지막으로 요청한 달 ('' = 이번 달). 달 이동 중에 돌아와도 그 달을 다시 받게
-  function load(ym, quiet) {     // quiet: 보이는 화면을 그대로 두고 뒤에서 새로 받기 (직전 숫자를 먼저 보여 줄 때)
+  function load(ym, quiet, left = RETRY) {     // quiet: 보이는 화면을 그대로 두고 뒤에서 새로 받기 (직전 숫자를 먼저 보여 줄 때)
     const my = ++reqId;
     lastYm = ym || '';
     if (quiet && busy()) return;
+    foot('새로 받는 중…');
     if (!quiet) { $('prev').disabled = $('next').disabled = true; $('title').textContent = '불러오는 중…'; }
     API.get(ym,
       // 화면에 쓰는 응답만 폰에 저장 (늦게 온 옛 응답이 저장본을 덮지 않게, Codex 검토 rev 0.28)
-      d => { if (my !== reqId || (quiet && busy())) return; if (d.isCurrent) { saveCache(d); lastYm = ''; } DATA = d; if (!quiet) { page = 0; editing = holding = null; window.scrollTo(0, 0); } render(); },
-      e => { if (my !== reqId) return; toast('불러오지 못했어요: ' + e.message); if (DATA && !(quiet && busy())) render(); });
+      d => { if (my !== reqId) return; if (quiet && busy()) { foot(''); return; } if (d.isCurrent) { saveCache(d); lastYm = ''; } DATA = d; if (!quiet) { page = 0; editing = holding = null; window.scrollTo(0, 0); } render(); },
+      e => {
+        if (my !== reqId) return;
+        if (DATA && !(quiet && busy())) render();
+        if (left > 0) { foot('새로 받지 못해 다시 시도 중…'); setTimeout(() => { if (my === reqId && !document.hidden) load(ym, quiet, left - 1); }, RETRY_MS); return; }
+        foot('새로 받지 못했어요 (' + e.message + ')'); toast('불러오지 못했어요: ' + e.message);
+      });
   }
 
   function renderHead(d, s) {
@@ -491,10 +499,12 @@
     }, e => { saving = false; toast('되살리지 못했어요: ' + e.message); });
   }
 
+  // 맨 아래 시각 + 새로 받기 상태 (실패해도 이유가 계속 보이게)
+  function foot(msg) { $('updated').textContent = [DATA && DATA.updated + ' 기준', msg].filter(Boolean).join(' · '); }
   function render() {
     const d = DATA, s = d.stats;
     renderHead(d, s); renderGroups(s); renderDays(d, s); renderMonths(d); renderTodo(d); renderList(d);
-    $('updated').textContent = d.updated + ' 기준';
+    foot('');
   }
 
   $('prev').addEventListener('click', () => load(DATA.prevYm));
