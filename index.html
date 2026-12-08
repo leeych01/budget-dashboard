@@ -12,23 +12,26 @@
     --bg: #f4f7fc; --card: #ffffff; --ink: #1d2b45; --sub: #6b7a95; --line: #eef2f8;
     --blue: #2f6fde; --auto: #9db7e8; --track: #e3e9f4; --soft: #f0f5ff;
     --chip-bg: #fff2d6; --chip-ink: #a35a00; --down: #1a7f4b; --up: #d33b3b;
+    --btn: #2f6fde; --on-btn: #ffffff; --danger: #c62828; --shadow: rgba(0,0,0,.06);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #121417; --card: #1c1f24; --ink: #eceef2; --sub: #9aa1ab; --line: #2b3038;
       --blue: #5b8cff; --auto: #3d5a8f; --track: #2b3038; --soft: #232833;
       --chip-bg: #3a2e14; --chip-ink: #f0c060; --down: #4cc38a; --up: #ff7b6b;
+      --btn: #3d6fe0; --danger: #d0433c;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
+    font-variant-numeric: tabular-nums;
     font: 15px/1.45 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
   main { max-width: 480px; margin: 0 auto; padding: 12px 14px 40px; }
   .top { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
   .top h1 { font-size: 18px; margin: 0; }
   .nav { background: none; border: 0; color: var(--blue); font-size: 22px; padding: 4px 12px; cursor: pointer; }
-  .nav:disabled { opacity: .25; }
-  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .nav:disabled { opacity: .3; color: var(--sub); cursor: default; }
+  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px var(--shadow); }
   .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--sub); margin-bottom: 4px; }
   .big { font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
   .mini { font-size: 12px; color: var(--sub); }
@@ -46,18 +49,27 @@
   .grp:focus-visible { outline: 2px solid var(--blue); border-radius: 6px; }
   .grp .lbl > span:first-child::after { content: ' ▸'; color: var(--sub); }
   .grp[aria-expanded=true] .lbl > span:first-child::after { content: ' ▾'; }
-  .open { background: var(--soft); border-radius: 10px; padding: 6px 10px; margin: -6px 0 10px; font-size: 12.5px; }
+  .open { background: var(--soft); border-radius: 10px; padding: 6px 10px; margin: -6px -10px 10px; font-size: 12.5px; }
   .open > div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
   .open > div:first-child { border-top: 0; }
   .open .m { color: var(--sub); font-size: 12px; }
+  button.go { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 5px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  button.go:first-child { border-top: 0; }
+  button.go:focus-visible { outline: 2px solid var(--blue); border-radius: 6px; }
   .days { display: flex; align-items: flex-end; gap: 2px; height: 64px; }
   .days i { flex: 1; background: var(--blue); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .days { cursor: pointer; }
   .days i.f { background: var(--track); }
+  .days i.fut { background: none; border-bottom: 2px solid var(--track); }
+  .days i.today { background: var(--ink); }
+  .days i.sel { background: var(--chip-ink); }
   .months { display: flex; align-items: flex-end; gap: 10px; height: 110px; padding-top: 6px; }
-  .months div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; font-size: 11.5px; text-align: center; color: var(--sub); }
+  .months button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; font-size: 11.5px; text-align: center; color: var(--sub); }
   .months b { display: block; background: var(--blue); border-radius: 3px 3px 0 0; }
   .months b.a { background: var(--auto); border-radius: 0; }
-  .months div.sel { color: var(--ink); font-weight: 700; }
+  .months button.sel { color: var(--ink); font-weight: 700; }
+  .months button:focus-visible { outline: 2px solid var(--blue); border-radius: 6px; }
+  .months em { font-style: normal; font-size: 11px; color: var(--ink); }
   .li { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; padding: 8px 0; border-top: 1px solid var(--line); }
   .li:first-child { border-top: 0; }
   .li .m { color: var(--sub); font-size: 12px; }
@@ -67,7 +79,7 @@
   button.li { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 꾹 누를 때 글자 선택·폰 메뉴 안 뜨게 */
   .li.gone { opacity: .45; }
   .pick .msg { width: 100%; font-size: 12.5px; color: var(--sub); }
-  button.btn.danger { background: #c62828; }
+  button.btn.danger { background: var(--danger); }
   button.btn.ghost { background: var(--track); color: var(--ink); }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--soft); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   .pick select, .pick input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--track); border-radius: 8px; padding: 6px 8px; }
@@ -77,9 +89,11 @@
   .confirm { display: flex; gap: 6px; margin-top: 6px; }
   .confirm input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--track); border-radius: 8px; padding: 6px 8px; }
   button.btn, a.btn { font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: 8px; padding: 6px 12px;
-    background: var(--blue); color: #fff; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    background: var(--btn); color: var(--on-btn); text-decoration: none; cursor: pointer; white-space: nowrap; }
   .pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
-  .pager button:disabled { opacity: .3; cursor: default; }
+  .pager button:disabled { background: var(--track); color: var(--sub); cursor: default; }
+  .pick .btn, .pager .btn, .confirm .btn { min-height: 40px; padding: 8px 14px; }   /* 손가락으로 누르기 좋은 높이 */
+  .hint { color: var(--sub); font-size: 12px; padding-top: 8px; }
   .empty { color: var(--sub); font-size: 13px; padding: 6px 0; }
   .foot { text-align: center; color: var(--sub); font-size: 12px; margin-top: 8px; }
   .hidden { display: none; }
@@ -207,6 +221,7 @@
   let page = 0;                   // 보고 있는 쪽 (0 = 1쪽). 조용히 다시 받을 때는 그대로, 달을 옮기면 1쪽
   let editing = null;             // 카테고리·메모를 고치는 중인 결제 { row, cat, remember, memo } (다시 그려도 고른 값 유지)
   let saving = false;             // 카테고리·메모·삭제 저장 중 (두 번 보내지 않게)
+  let selDay = null;              // 날마다 막대에서 고른 날 (0 = 1일)
   let openGrp = null;             // 어디에 썼나에서 펼친 묶음 이름 (다시 받아도 그대로)
   let holding = null;             // 꾹 눌러 [삭제]·[되살리기]를 연 결제의 줄 번호 (rev 0.32)
   const DUP = '중복';             // 삭제 = 시트 줄은 두고 카테고리 '중복' → 합계 제외 (같은 알림이 또 와도 다시 기록 안 됨)
@@ -243,7 +258,7 @@
     if (!quiet) { $('prev').disabled = $('next').disabled = true; $('title').textContent = '불러오는 중…'; }
     API.get(ym,
       // 화면에 쓰는 응답만 폰에 저장 (늦게 온 옛 응답이 저장본을 덮지 않게, Codex 검토 rev 0.28)
-      d => { if (my !== reqId) return; if (quiet && busy()) { foot(''); return; } if (d.isCurrent) { saveCache(d); lastYm = ''; } DATA = d; if (!quiet) { page = 0; editing = holding = null; window.scrollTo(0, 0); } render(); },
+      d => { if (my !== reqId) return; if (quiet && busy()) { foot(''); return; } if (d.isCurrent) { saveCache(d); lastYm = ''; } DATA = d; if (!quiet) { page = 0; selDay = null; editing = holding = null; window.scrollTo(0, 0); } render(); },
       e => {
         if (my !== reqId) return;
         if (DATA && !(quiet && busy())) render();
@@ -270,8 +285,8 @@
       fill.classList.toggle('over', d.isCurrent && p.ratio > p.mark);
       mark.style.left = Math.min(100, p.mark) + '%';
       mark.classList.toggle('hidden', !d.isCurrent);
-      $('paceText').textContent = '변동지출 = ' + s.avg.months + '개월 평균 ' + won(s.avg.live) + '의 ' + Math.round(p.ratio) + '%';
-      $('markText').textContent = d.isCurrent ? '┃적정 ' + Math.round(p.mark) + '%' : '';
+      $('paceText').textContent = '평소(' + s.avg.months + '개월 평균)의 ' + Math.round(p.ratio) + '%'; $('paceText').title = '변동지출 ' + s.avg.months + '개월 평균 ' + won(s.avg.live);
+      $('markText').textContent = d.isCurrent ? '오늘까지 알맞은 정도 ' + Math.round(p.mark) + '%' : '';
     }
     const diff = s.total - s.prevSame;
     const c = $('compare'); c.replaceChildren();
@@ -289,6 +304,7 @@
       const l = el('div', 'lbl');
       const name = el('span', '', g.name);
       if (g.auto) name.append(el('span', 'mini', ' 자동'));
+      if (DATA.listTotal >= 0) name.append(el('span', 'mini', ' ' + grpRows(g.name).length + '건'));
       l.append(name, el('span', '', num(g.amount)));
       const bar = el('div', 'bar' + (g.auto ? ' auto' : '')); const i = el('i'); i.style.width = pct(g.amount, max) + '%'; bar.append(i);
       b.append(l, bar);
@@ -297,13 +313,24 @@
       if (open) box.append(grpList(g.name));
     });
   }
+  const grpRows = name => DATA.list.filter(x => grpOf(x) === name && x.cat !== DUP && !/합계 제외/.test(x.flag || ''));
+  // 펼친 묶음에서 누른 결제 → 아래 결제 목록의 그 쪽으로 가서 분류·메모 칸을 엶
+  function goTo(x) {
+    page = Math.floor(DATA.list.indexOf(x) / PER); holding = null;
+    editing = DATA.cats && DATA.cats.length && x.row ? { row: x.row, cat: grpOf(x), remember: false, memo: x.memo || '' } : null;
+    renderList(DATA);
+    const t = $('list').querySelector('.pick') || $('list');
+    t.scrollIntoView({ block: 'center' });
+    const f = t.querySelector && t.querySelector('select'); if (f) f.focus({ preventScroll: true });
+  }
   // 묶음 합계와 같은 줄만: 삭제(중복)·합계 제외 줄은 뺌 (서버 isSpend_ 와 같은 기준)
   function grpList(name) {
     const o = el('div', 'open');
     if (DATA.listTotal < 0) { o.append(el('div', 'empty', '불러오는 중…')); return o; }
-    const rows = DATA.list.filter(x => grpOf(x) === name && x.cat !== DUP && !/합계 제외/.test(x.flag || ''));
+    const rows = grpRows(name);
     rows.forEach(x => {
-      const r = el('div'), left = el('span');
+      const r = el('button', 'go'), left = el('span');
+      r.addEventListener('click', () => goTo(x));
       left.append(document.createTextNode(x.date + ' ' + x.merchant));
       const meta = [x.card, x.flag, x.memo && '✎ ' + x.memo].filter(Boolean).join(' · ');
       if (meta) left.append(el('br'), el('span', 'm', meta));
@@ -319,12 +346,13 @@
     const max = Math.max(0, ...s.daily);
     s.daily.forEach((v, i) => {
       const future = d.isCurrent && i + 1 > d.today;
-      const b = el('i', future || v <= 0 ? 'f' : ''); b.style.height = (future || v <= 0 ? 3 : Math.max(3, pct(v, max))) + '%';
+      const b = el('i', [future ? 'fut' : v <= 0 ? 'f' : '', d.isCurrent && i + 1 === d.today ? 'today' : '', selDay === i ? 'sel' : ''].join(' ').trim()); b.style.height = (future || v <= 0 ? 3 : Math.max(3, pct(v, max))) + '%';
       b.title = (i + 1) + '일 ' + won(v);
       box.append(b);
     });
     const top = s.daily.indexOf(max);
-    $('dayMax').textContent = max > 0 ? '최대 ' + (top + 1) + '일 ' + num(max) : '';
+    $('dayMax').textContent = selDay !== null && selDay < s.daily.length ? (selDay + 1) + '일 ' + won(s.daily[selDay]) : max > 0 ? '최대 ' + (top + 1) + '일 ' + num(max) : '';
+    box.onclick = e => { const r = box.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * s.daily.length); selDay = selDay === i ? null : i; renderDays(d, s); };
     $('lastDay').textContent = s.daily.length + '일';
     const nums = $('dayNums'); nums.replaceChildren();
     s.daily.forEach((v, i) => { if (v) { const r = el('div'); r.append(el('span', '', (i + 1) + '일'), el('span', v < 0 ? 'neg' : '', won(v))); nums.append(r); } });
@@ -335,10 +363,11 @@
     const box = $('months'); box.replaceChildren();
     const max = Math.max(1, ...d.months.map(m => Math.max(0, m.live) + Math.max(0, m.auto)));
     d.months.forEach(m => {
-      const c = el('div', m.ym === d.ym ? 'sel' : '');
+      const c = el('button', m.ym === d.ym ? 'sel' : ''); c.addEventListener('click', () => { if (m.ym !== d.ym) load(m.ym); });
       const live = el('b'); live.style.height = pct(Math.max(0, m.live), max) * 0.8 + 'px';
       const auto = el('b', 'a'); auto.style.height = pct(Math.max(0, m.auto), max) * 0.8 + 'px';
       c.title = m.label + ' 변동지출 ' + won(m.live) + ' · 고정지출 ' + won(m.auto);
+      if (m.ym === d.ym) c.append(el('em', '', Math.round((m.live + m.auto) / 1e4) + '만'));
       c.append(live, auto, document.createTextNode(m.label));
       box.append(c);
     });
@@ -380,7 +409,7 @@
     const pages = Math.ceil(d.list.length / PER);
     page = Math.max(0, Math.min(page, pages - 1));   // 다시 받은 목록이 짧아졌으면 마지막 쪽으로
     $('listTitle').textContent = Number(d.ym.slice(5)) + '월 결제' + (loading ? '' : ' ' + d.listTotal + '건'
-      + (pages > 1 ? ' · ' + (page + 1) + '/' + pages + '쪽' : '') + (can ? ' · 누르면 분류·메모, 꾹 누르면 삭제' : ''));
+      + (pages > 1 ? ' · ' + (page + 1) + '/' + pages + '쪽' : ''));
     const box = $('list'); box.replaceChildren();
     if (!d.list.length) { box.append(el('div', 'empty', loading ? '불러오는 중…' : '기록 없음')); return; }
     d.list.slice(page * PER, page * PER + PER).forEach(x => {
@@ -406,6 +435,7 @@
       if (holding === x.row) box.append(holdBar(x));
     });
     if (d.listTotal > d.list.length && page === pages - 1) box.append(el('div', 'empty', '최근 ' + d.list.length + '건까지만 보여요. 나머지는 시트에서'));
+    if (can) box.append(el('div', 'hint', '누르면 분류·메모, 꾹 누르면 삭제'));
     if (pages > 1) {
       const bar = el('div', 'pager');
       const go = n => () => { page = n; editing = holding = null; renderList(DATA); $('list').parentElement.scrollIntoView({ block: 'start' }); $('listTitle').focus({ preventScroll: true }); };   // 누른 단추가 다시 그려져 사라지므로 제목(몇 쪽인지 읽힘)으로 포커스
