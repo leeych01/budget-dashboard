@@ -42,10 +42,14 @@
   .bar { height: 9px; border-radius: 5px; background: var(--track); margin: 4px 0 10px; position: relative; overflow: hidden; }
   .bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 5px; }
   .bar.auto > i { background: var(--auto); }
-  .grp { display: block; width: 100%; }
+  button.grp { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
   .grp:focus-visible { outline: 2px solid var(--blue); border-radius: 6px; }
+  .grp .lbl > span:first-child::after { content: ' ▸'; color: var(--sub); }
+  .grp[aria-expanded=true] .lbl > span:first-child::after { content: ' ▾'; }
   .open { background: var(--soft); border-radius: 10px; padding: 6px 10px; margin: -6px 0 10px; font-size: 12.5px; }
-  .open div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .open > div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .open > div:first-child { border-top: 0; }
+  .open .m { color: var(--sub); font-size: 12px; }
   .days { display: flex; align-items: flex-end; gap: 2px; height: 64px; }
   .days i { flex: 1; background: var(--blue); border-radius: 2px 2px 0 0; min-height: 2px; }
   .days i.f { background: var(--track); }
@@ -203,6 +207,7 @@
   let page = 0;                   // 보고 있는 쪽 (0 = 1쪽). 조용히 다시 받을 때는 그대로, 달을 옮기면 1쪽
   let editing = null;             // 카테고리·메모를 고치는 중인 결제 { row, cat, remember, memo } (다시 그려도 고른 값 유지)
   let saving = false;             // 카테고리·메모·삭제 저장 중 (두 번 보내지 않게)
+  let openGrp = null;             // 어디에 썼나에서 펼친 묶음 이름 (다시 받아도 그대로)
   let holding = null;             // 꾹 눌러 [삭제]·[되살리기]를 연 결제의 줄 번호 (rev 0.32)
   const DUP = '중복';             // 삭제 = 시트 줄은 두고 카테고리 '중복' → 합계 제외 (같은 알림이 또 와도 다시 기록 안 됨)
   const grpOf = x => x.grp || x.cat;   // 서버가 준 묶음 (rev 0.33). 옛 폰 저장본엔 없어 카테고리 이름으로
@@ -278,16 +283,35 @@
     const box = $('groups'); box.replaceChildren();
     const max = Math.max(0, ...s.groups.map(g => g.amount));
     if (!s.groups.length) { box.append(el('div', 'empty', '기록 없음')); return; }
-    s.groups.forEach(g => {   // rev 0.33: 묶음만 (카테고리로 펼치지 않음)
-      const b = el('div', 'grp');
+    s.groups.forEach(g => {   // rev 0.47: 누르면 그 묶음의 이 달 결제가 아래에 펼쳐짐 (한 번에 하나)
+      const open = openGrp === g.name;
+      const b = el('button', 'grp'); b.setAttribute('aria-expanded', open);
       const l = el('div', 'lbl');
       const name = el('span', '', g.name);
       if (g.auto) name.append(el('span', 'mini', ' 자동'));
       l.append(name, el('span', '', num(g.amount)));
       const bar = el('div', 'bar' + (g.auto ? ' auto' : '')); const i = el('i'); i.style.width = pct(g.amount, max) + '%'; bar.append(i);
       b.append(l, bar);
+      b.addEventListener('click', () => { openGrp = open ? null : g.name; renderGroups(DATA.stats); });
       box.append(b);
+      if (open) box.append(grpList(g.name));
     });
+  }
+  // 묶음 합계와 같은 줄만: 삭제(중복)·합계 제외 줄은 뺌 (서버 isSpend_ 와 같은 기준)
+  function grpList(name) {
+    const o = el('div', 'open');
+    if (DATA.listTotal < 0) { o.append(el('div', 'empty', '불러오는 중…')); return o; }
+    const rows = DATA.list.filter(x => grpOf(x) === name && x.cat !== DUP && !/합계 제외/.test(x.flag || ''));
+    rows.forEach(x => {
+      const r = el('div'), left = el('span');
+      left.append(document.createTextNode(x.date + ' ' + x.merchant));
+      const meta = [x.card, x.flag, x.memo && '✎ ' + x.memo].filter(Boolean).join(' · ');
+      if (meta) left.append(el('br'), el('span', 'm', meta));
+      r.append(left, el('span', x.amount < 0 ? 'neg' : '', num(x.amount)));
+      o.append(r);
+    });
+    if (!rows.length) o.append(el('div', 'empty', '기록 없음'));
+    return o;
   }
 
   function renderDays(d, s) {
